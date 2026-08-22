@@ -1,0 +1,85 @@
+Python3: Mutable, Immutable... Everything is an Object!
+An architectural illustration or diagram representing Python objects in memory, variables as references/labels, and mutable vs. immutable objects in RAM.
+
+Introduction
+In Python, everything is an object. From simple integers and strings to complex data structures like lists, dictionaries, and functions, Python treats all data constructs as objects. Understanding how Python handles these objects under the hood—specifically how it manages object identity, types, and mutability—is essential for writing clean, efficient, and bug-free code. In this post, we will break down object identities, explore the differences between mutable and immutable objects, analyze how Python treats them differently, and uncover how function argument passing actually works.
+
+ID and Type
+Every object in Python is assigned a unique memory identity and a type upon creation. The built-in type() function reveals the data type or class of an object, while the id() function returns its unique integer memory address (which corresponds to its address in RAM in CPython). Furthermore, Python provides the is operator to compare the memory identities of two variables, unlike == which compares value equality.
+
+Python
+>>> x = 42
+>>> type(x)
+<class 'int'>
+>>> id(x)
+140728954218320
+
+>>> a = [1, 2, 3]
+>>> b = [1, 2, 3]
+>>> a == b
+True
+>>> a is b
+False
+Mutable Objects
+A mutable object is an object whose internal state or content can be modified after its creation without changing its memory identity (id). Common examples of mutable objects in Python include lists, dictionaries, sets, and bytearrays. When you perform in-place operations like .append(), .extend(), or += on a list, Python alters the existing object directly at its current memory address.
+
+Python
+>>> my_list = [1, 2, 3]
+>>> id(my_list)
+139926795932424
+>>> my_list.append(4)
+>>> print(my_list)
+[1, 2, 3, 4]
+>>> id(my_list)
+139926795932424  # Memory ID remains identical!
+Immutable Objects
+An immutable object, on the other hand, cannot be altered after creation. Examples of immutable types include integers, floats, strings, tuples, booleans, and frozen sets. Any operation that appears to modify an immutable object—such as string concatenation or number addition—actually creates an entirely new object in memory and updates the variable reference to point to that new address.
+
+Python
+>>> x = 10
+>>> id(x)
+140728954217296
+>>> x += 1
+>>> print(x)
+11
+>>> id(x)
+140728954217328  # Memory ID changed because a new int object was created!
+Why Does It Matter and How Differently Does Python Treat Mutable and Immutable Objects
+The distinction between mutable and immutable objects matters deeply for performance, memory management, and preventing unexpected side effects. Python optimizes memory usage through techniques like small integer caching (caching integers from -5 to 256) and string interning, where identical immutable literals share the same memory location. Furthermore, because immutable objects can never change, their hash value remains constant, making them safe to use as dictionary keys or set elements, whereas mutable objects cannot be hashed.
+
+Python
+# Small integer caching optimization
+>>> a = 1
+>>> b = 1
+>>> a is b
+True
+
+# Immutable objects as valid dict keys
+>>> my_dict = {(1, 2): "valid_key"}  # Tuples are immutable
+
+# Mutable objects fail as dict keys
+>>> my_dict = {[1, 2]: "invalid_key"}
+TypeError: unhashable type: 'list'
+How Arguments Are Passed to Functions and What Does That Imply for Mutable and Immutable Objects
+Python uses a mechanism known as "Call by Object Reference" (or "Call by Sharing"). When you pass a variable to a function, Python passes the reference to the object—not a copy of the value, nor a C-style pointer.
+
+If you pass an immutable object: Modifying the variable inside the function rebinds the local parameter name to a new object, leaving the caller's original variable untouched.
+
+If you pass a mutable object: Modifying the object in place (e.g., via .append() or element assignment) alters the original object in memory, reflecting the changes outside the function!
+
+Python
+# Passing an immutable object (int)
+def increment(n):
+    n += 1
+
+a = 5
+increment(a)
+print(a)  # Prints 5 (unchanged)
+
+# Passing a mutable object (list)
+def append_element(l):
+    l.append(4)
+
+my_list = [1, 2, 3]
+append_element(my_list)
+print(my_list)  # Prints [1, 2, 3, 4] (modified in place!)
